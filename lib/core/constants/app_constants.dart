@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppConstants {
   static const appName = 'Domde';
-  static const appVersion = '1.2.0';
+  static const appVersion = '1.3.0';
   static const budgetWarningRatio = 0.8;
   static const lockAfterSeconds = 30;
   static const pinLength = 6;

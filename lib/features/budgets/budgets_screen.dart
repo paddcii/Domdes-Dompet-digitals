@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -11,6 +11,8 @@ import '../../shared/components/budget_progress_card.dart';
 import '../../shared/widgets/async_data.dart';
 import '../../shared/widgets/common.dart';
 import '../../shared/widgets/sheet.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 class BudgetsScreen extends StatelessWidget {
   const BudgetsScreen({super.key});
@@ -39,7 +41,7 @@ class BudgetsScreen extends StatelessWidget {
     try {
       await f.setBudget(result.$1, result.$2);
     } catch (e) {
-      if (context.mounted) showSnack(context, 'Gagal menyimpan budget: $e');
+      if (context.mounted) showSnack(context, context.tr('Failed to save budget: {error}', {'error': e}));
     }
   }
 
@@ -54,7 +56,7 @@ class BudgetsScreen extends StatelessWidget {
           title: const Text('Anggaran bulan ini'),
           actions: [
             IconButton(
-              tooltip: 'Tambah budget',
+              tooltip: context.tr('Tambah budget'),
               icon: const Icon(Icons.add_circle_outline),
               onPressed: () => _edit(context, list),
             ),
@@ -71,7 +73,7 @@ class BudgetsScreen extends StatelessWidget {
                     info: b,
                     onTap: () => _edit(context, list, info: b),
                     onDelete: () async {
-                      if (await confirmDialog(context, 'Hapus budget ${b.name}?')) {
+                      if (await confirmDialog(context, context.tr('Delete budget {name}?', {'name': context.tr(b.name)}))) {
                         await f.deleteBudget(b.budget.id!);
                       }
                     },
@@ -132,7 +134,7 @@ class _BudgetFormState extends State<_BudgetForm> {
       DropdownButtonFormField<int>(
         key: ValueKey('bc-$_categoryId'),
         initialValue: _categoryId,
-        decoration: inputDeco('Kategori'),
+        decoration: inputDeco(context, 'Kategori'),
         items: [for (final c in widget.options) DropdownMenuItem(value: c.id, child: Text(c.name))],
         onChanged: widget.editing ? null : (v) => setState(() => _categoryId = v),
       ),
@@ -142,7 +144,7 @@ class _BudgetFormState extends State<_BudgetForm> {
         autofocus: true,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, ThousandsFormatter()],
-        decoration: inputDeco('Batas per bulan', prefix: 'Rp ').copyWith(errorText: _error),
+        decoration: inputDeco(context, 'Batas per bulan', prefix: 'Rp ').copyWith(errorText: _error == null ? null : context.tr(_error!)),
         onSubmitted: (_) => _save(),
       ),
       const SizedBox(height: 20),

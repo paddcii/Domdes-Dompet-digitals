@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +10,9 @@ import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common.dart';
 import '../../shared/widgets/sheet.dart';
 import '../auth/logout.dart';
+import '../../shared/widgets/language_sheet.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 /// "Profile and settings": header mint, kartu biometrik, dan daftar menu.
 class ProfileScreen extends StatelessWidget {
@@ -22,7 +25,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _invite(BuildContext context) async {
-    await Clipboard.setData(const ClipboardData(text: 'Try Domde — track your money and scan receipts easily!'));
+    await Clipboard.setData(ClipboardData(text: context.tr('Try Domde — track your money and scan receipts easily!')));
     if (context.mounted) showSnack(context, 'Invite message copied');
   }
 
@@ -79,6 +82,7 @@ class ProfileScreen extends StatelessWidget {
         _MenuGroup(children: [
           _MenuRow(icon: Icons.account_circle_outlined, label: 'App', onTap: () => Navigator.pushNamed(context, AppRoutes.settings)),
           _MenuRow(icon: Icons.notifications_none, label: 'Notification settings', onTap: () => Navigator.pushNamed(context, AppRoutes.notifications)),
+          _MenuRow(icon: Icons.language, label: 'Language', onTap: () => showLanguageSheet(context)),
           _MenuRow(icon: Icons.account_balance_wallet_outlined, label: 'Wallets', onTap: () => Navigator.pushNamed(context, AppRoutes.wallets)),
           _MenuRow(icon: Icons.savings_outlined, label: 'Budgets', onTap: () => Navigator.pushNamed(context, AppRoutes.budgets)),
           _MenuRow(icon: Icons.event_repeat, label: 'Recurring transactions', onTap: () => Navigator.pushNamed(context, AppRoutes.recurring)),
@@ -158,9 +162,9 @@ class _BiometricCard extends StatelessWidget {
                   Text.rich(
                     TextSpan(
                       style: TextStyle(fontSize: 11.5, color: cs.onSurfaceVariant, height: 1.35),
-                      children: const [
-                        TextSpan(text: 'Have a faster and more secure way to login with your fingerprints and face ID. '),
-                        TextSpan(text: 'Activate here.', style: TextStyle(color: AppTheme.purple, fontWeight: FontWeight.w700)),
+                      children: [
+                        TextSpan(text: context.tr('Have a faster and more secure way to login with your fingerprints and face ID. ')),
+                        TextSpan(text: context.tr('Activate here.'), style: const TextStyle(color: AppTheme.purple, fontWeight: FontWeight.w700)),
                       ],
                     ),
                   ),
@@ -245,9 +249,9 @@ class _EditProfileFormState extends State<_EditProfileForm> {
     return Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text('Profile & data', style: Theme.of(context).textTheme.titleLarge),
       const SizedBox(height: 16),
-      TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: inputDeco('Name')),
+      TextField(controller: _name, textCapitalization: TextCapitalization.words, decoration: inputDeco(context, 'Name')),
       const SizedBox(height: 14),
-      TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: inputDeco('Email')),
+      TextField(controller: _email, keyboardType: TextInputType.emailAddress, decoration: inputDeco(context, 'Email')),
       const SizedBox(height: 20),
       FilledButton(onPressed: () => Navigator.pop(context, (_name.text, _email.text)), child: const Text('Save')),
     ]);

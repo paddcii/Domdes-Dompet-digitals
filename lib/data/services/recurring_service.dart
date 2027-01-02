@@ -6,6 +6,7 @@ import '../models/recurring.dart';
 import '../models/transaction.dart';
 import '../repositories/recurring_repository.dart';
 import '../repositories/transaction_repository.dart';
+import '../../l10n/app_l10n.dart';
 
 /// Membuat transaksi otomatis dari transaksi berulang yang sudah jatuh tempo.
 class RecurringService {
@@ -50,7 +51,7 @@ class RecurringService {
           categoryId: r.categoryId,
           walletId: r.walletId,
           merchant: r.title,
-          note: 'Transaksi berulang',
+          note: AppL10n.current.t('Transaksi berulang'),
           date: date,
           recurringId: r.id,
         ),

@@ -1,5 +1,5 @@
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +9,8 @@ import '../../data/services/ocr_service.dart';
 import '../../data/services/receipt_parser.dart';
 import '../transactions/transaction_form_screen.dart';
 import 'review_receipt_screen.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 /// Scan struk: pratinjau kamera langsung, garis pemindai, tombol flash & galeri,
 /// dan panel hijau limau di bawah (sesuai desain "scan budget").
@@ -81,11 +83,11 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> with WidgetsBindi
     } on CameraException catch (e) {
       if (mounted) {
         setState(() => _camError = e.code == 'CameraAccessDenied'
-            ? 'Camera permission was denied. Allow it in Settings, or pick a photo from your gallery.'
-            : 'Camera error: ${e.description ?? e.code}');
+            ? context.tr('Camera permission was denied. Allow it in Settings, or pick a photo from your gallery.')
+            : context.tr('Camera error: {error}', {'error': e.description ?? e.code}));
       }
     } catch (e) {
-      if (mounted) setState(() => _camError = 'Camera unavailable: $e');
+      if (mounted) setState(() => _camError = context.tr('Camera unavailable: {error}', {'error': e}));
     }
   }
 
@@ -105,7 +107,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> with WidgetsBindi
       final file = await c.takePicture();
       await _process(file.path);
     } catch (e) {
-      if (mounted) _toast('Could not take the photo: $e');
+      if (mounted) _toast(context.tr('Could not take the photo: {error}', {'error': e}));
     }
   }
 
@@ -116,7 +118,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> with WidgetsBindi
       if (file == null || !mounted) return;
       await _process(file.path);
     } catch (e) {
-      if (mounted) _toast('Could not open the gallery: $e');
+      if (mounted) _toast(context.tr('Could not open the gallery: {error}', {'error': e}));
     }
   }
 
@@ -137,7 +139,7 @@ class _ScanReceiptScreenState extends State<ScanReceiptScreen> with WidgetsBindi
       );
       if (saved == true && mounted) Navigator.pop(context);
     } catch (e) {
-      if (mounted) _toast('Failed to process the receipt: $e');
+      if (mounted) _toast(context.tr('Failed to process the receipt: {error}', {'error': e}));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

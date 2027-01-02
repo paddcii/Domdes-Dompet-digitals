@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../l10n/app_l10n.dart';
+import 'tr_text.dart';
 
 class EmptyState extends StatelessWidget {
   final IconData icon;
@@ -36,10 +38,10 @@ class SectionHeader extends StatelessWidget {
       );
 }
 
-InputDecoration inputDeco(String label, {String? prefix, String? hint}) => InputDecoration(
-      labelText: label,
+InputDecoration inputDeco(BuildContext context, String label, {String? prefix, String? hint}) => InputDecoration(
+      labelText: label.isEmpty ? null : AppL10n.of(context).t(label),
       prefixText: prefix,
-      hintText: hint,
+      hintText: hint == null ? null : AppL10n.of(context).t(hint),
       filled: false,
       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
       enabledBorder: OutlineInputBorder(

@@ -1,8 +1,7 @@
 import 'dart:ui' show PathMetric;
 
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
@@ -20,6 +19,8 @@ import '../../shared/widgets/domde_logo.dart';
 import '../analytics/analytics_calculator.dart';
 import '../auth/logout.dart';
 import '../transactions/transaction_form_screen.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 /// Beranda: header + tab Insights / Transactions / Growth sesuai desain Figma.
 class HomeScreen extends StatefulWidget {
@@ -87,7 +88,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(width: 10),
         Expanded(
-          child: Text('Hi, $name', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          child: Text(context.tr('Hi, {name}', {'name': name}), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
         ),
         _LabeledIcon(icon: Icons.notifications_none, label: 'Notifications', onTap: () => Navigator.pushNamed(context, AppRoutes.notifications)),
         const SizedBox(width: 14),
@@ -323,18 +324,18 @@ class _TransactionsTabState extends State<_TransactionsTab> {
               children: [
                 if (d.budgets.isEmpty)
                   _LimeCard(
-                    pill: DateFormat('MMM yyyy').format(DateTime.now()),
+                    pill: Fmt.monthShort(DateTime.now()),
                     title: 'Set your first budget',
                     subtitle: 'Limit your monthly spending per category.',
                     onTap: () => Navigator.pushNamed(context, AppRoutes.budgets),
                   ),
                 for (final b in d.budgets)
                   _LimeCard(
-                    pill: DateFormat('MMM yyyy').format(DateTime.now()),
-                    title: '${b.name} budget',
+                    pill: Fmt.monthShort(DateTime.now()),
+                    title: context.tr('{name} budget', {'name': context.tr(b.name)}),
                     subtitle: b.exceeded
-                        ? 'Over the limit by ${Fmt.rp(-b.remaining)}'
-                        : '${(b.ratio * 100).round()}% used • ${Fmt.rp(b.remaining)} left',
+                        ? context.tr('Over the limit by {amount}', {'amount': Fmt.rp(-b.remaining)})
+                        : context.tr('{pct}% used • {amount} left', {'pct': (b.ratio * 100).round(), 'amount': Fmt.rp(b.remaining)}),
                     progress: b.ratio,
                     onTap: () => Navigator.pushNamed(context, AppRoutes.budgets),
                   ),
@@ -630,14 +631,14 @@ class _InsightsTab extends StatelessWidget {
     return _InsData(income, AnalyticsCalculator.totalExpense(txs), AnalyticsCalculator.byCategory(txs), txs.isNotEmpty);
   }
 
-  String _d(DateTime d) => DateFormat('d MMM yyyy', 'id_ID').format(d).toLowerCase();
+  String _d(DateTime d) => Fmt.date(d);
 
   @override
   Widget build(BuildContext context) {
     final f = context.watch<FinanceProvider>();
     final cs = Theme.of(context).colorScheme;
     final now = DateTime.now();
-    final period = 'Period ${_d(DateTime(now.year, now.month, 1))} - ${_d(now)}';
+    final period = context.tr('Period {from} - {to}', {'from': _d(DateTime(now.year, now.month, 1)), 'to': _d(now)});
 
     return AsyncData<_InsData>(
       dep: f.version,

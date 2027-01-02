@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import '../../l10n/app_l10n.dart';
+import 'tr_text.dart';
 
 /// Memuat data async dan memuat ulang bila [dep] berubah. Data lama tetap
 /// ditampilkan selama pemuatan ulang sehingga layar tidak berkedip.
@@ -37,7 +39,7 @@ class _AsyncDataState<T> extends State<AsyncData<T>> {
         if (snap.hasData) _last = snap.data;
         final data = _last;
         if (data == null) {
-          if (snap.hasError) return Center(child: Text('Terjadi kesalahan: ${snap.error}'));
+          if (snap.hasError) return Center(child: Text(context.tr('Something went wrong: {error}', {'error': snap.error})));
           return const Center(child: CircularProgressIndicator());
         }
         return widget.builder(context, data);

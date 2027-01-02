@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'tr_text.dart';
 
 /// Logo teks "Domde". Bila file logo dari Figma diletakkan di `assets/images/`
 /// dan namanya diisi pada [asset], gambar itu dipakai menggantikan teks.

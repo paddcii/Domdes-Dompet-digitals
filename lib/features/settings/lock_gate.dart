@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../core/state/auth_provider.dart';
 import '../../shared/widgets/common.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 /// Menutup seluruh aplikasi dengan layar kunci saat PIN aktif.
 class LockGate extends StatefulWidget {
@@ -106,7 +108,7 @@ class _LockScreenState extends State<LockScreen> {
                         textAlign: TextAlign.center,
                         maxLength: AppConstants.pinLength,
                         style: const TextStyle(fontSize: 24, letterSpacing: 8),
-                        decoration: inputDeco('PIN').copyWith(counterText: '', errorText: _error),
+                        decoration: inputDeco(context, 'PIN').copyWith(counterText: '', errorText: _error == null ? null : context.tr(_error!)),
                         onChanged: _submit,
                       ),
                     ),

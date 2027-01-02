@@ -14,6 +14,7 @@ import '../../data/repositories/transaction_repository.dart';
 import '../../data/repositories/wallet_repository.dart';
 import '../../data/services/recurring_service.dart';
 import '../utils/date_range.dart';
+import '../../l10n/app_l10n.dart';
 
 /// Pusat state keuangan. Setiap perubahan data menaikkan [version] sehingga
 /// layar yang memakai AsyncData otomatis memuat ulang datanya.
@@ -126,8 +127,8 @@ class FinanceProvider extends ChangeNotifier {
     for (final info in await budgetInfos()) {
       if (info.budget.categoryId != tx.categoryId) continue;
       final pct = (info.ratio * 100).round();
-      if (info.exceeded) return 'Budget ${info.name} sudah terlampaui ($pct%).';
-      if (info.warning) return 'Budget ${info.name} hampir habis ($pct%).';
+      if (info.exceeded) return AppL10n.current.t('Budget {name} has been exceeded ({pct}%).', {'name': AppL10n.current.t(info.name), 'pct': pct});
+      if (info.warning) return AppL10n.current.t('Budget {name} is almost used up ({pct}%).', {'name': AppL10n.current.t(info.name), 'pct': pct});
     }
     return null;
   }

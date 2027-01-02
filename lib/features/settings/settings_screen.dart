@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -7,6 +7,9 @@ import '../../core/state/auth_provider.dart';
 import '../../core/state/theme_provider.dart';
 import '../../data/database/database_helper.dart';
 import '../../shared/widgets/common.dart';
+import '../../shared/widgets/language_sheet.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -37,7 +40,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await auth.setPin(p1);
       if (mounted) showSnack(context, 'PIN aktif');
     } catch (e) {
-      if (mounted) showSnack(context, 'PIN gagal disimpan: $e');
+      if (mounted) showSnack(context, context.tr('PIN failed to save: {error}', {'error': e}));
     }
   }
 
@@ -52,9 +55,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _backup() async {
     try {
       final path = await DatabaseHelper.instance.backup();
-      if (mounted) showSnack(context, 'Backup tersimpan: $path');
+      if (mounted) showSnack(context, context.tr('Backup saved: {path}', {'path': path}));
     } catch (e) {
-      if (mounted) showSnack(context, 'Backup gagal: $e');
+      if (mounted) showSnack(context, context.tr('Backup failed: {error}', {'error': e}));
     }
   }
 
@@ -81,6 +84,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
           child: Text('Sistem mengikuti pengaturan siang/malam di HP.', style: Theme.of(context).textTheme.bodySmall),
+        ),
+        ListTile(
+          leading: const Icon(Icons.language),
+          title: const Text('Language'),
+          subtitle: Text(currentLanguageLabel(context)),
+          onTap: () => showLanguageSheet(context),
         ),
         const SectionHeader('Keamanan'),
         SwitchListTile(
@@ -166,7 +175,7 @@ class _PinDialogState extends State<PinDialog> {
 
   void _ok() {
     if (_c.text.length != AppConstants.pinLength) {
-      setState(() => _error = 'PIN harus ${AppConstants.pinLength} digit');
+      setState(() => _error = context.tr('PIN must be {n} digits', {'n': AppConstants.pinLength}));
       return;
     }
     Navigator.pop(context, _c.text);
@@ -183,7 +192,7 @@ class _PinDialogState extends State<PinDialog> {
         keyboardType: TextInputType.number,
         maxLength: AppConstants.pinLength,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        decoration: inputDeco('${AppConstants.pinLength} digit').copyWith(counterText: '', errorText: _error),
+        decoration: inputDeco(context, context.tr('{n} digits', {'n': AppConstants.pinLength})).copyWith(counterText: '', errorText: _error == null ? null : context.tr(_error!)),
         onSubmitted: (_) => _ok(),
       ),
       actions: [

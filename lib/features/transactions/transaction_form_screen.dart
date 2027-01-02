@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -10,6 +10,8 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/tx_type.dart';
 import '../../shared/widgets/common.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 /// Tambah transaksi baru, atau ubah transaksi yang sudah ada ([edit]).
 class TransactionFormScreen extends StatefulWidget {
@@ -138,39 +140,39 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, ThousandsFormatter()],
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-            decoration: inputDeco('Nominal', prefix: 'Rp '),
-            validator: (v) => (Fmt.parseInt(v ?? '') ?? 0) <= 0 ? 'Masukkan nominal' : null,
+            decoration: inputDeco(context, 'Nominal', prefix: 'Rp '),
+            validator: (v) => (Fmt.parseInt(v ?? '') ?? 0) <= 0 ? context.tr('Masukkan nominal') : null,
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
             key: ValueKey('cat-$_type-$_categoryId'),
             initialValue: _categoryId,
-            decoration: inputDeco('Kategori'),
+            decoration: inputDeco(context, 'Kategori'),
             items: [for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name))],
             onChanged: (v) => setState(() => _categoryId = v),
-            validator: (v) => v == null ? 'Pilih kategori' : null,
+            validator: (v) => v == null ? context.tr('Pilih kategori') : null,
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
             key: ValueKey('wallet-$_walletId'),
             initialValue: _walletId,
-            decoration: inputDeco(_type == TxType.expense ? 'Sumber dana' : 'Masuk ke dompet'),
+            decoration: inputDeco(context, _type == TxType.expense ? 'Sumber dana' : 'Masuk ke dompet'),
             items: [for (final w in f.wallets) DropdownMenuItem(value: w.id, child: Text(w.name))],
             onChanged: (v) => setState(() => _walletId = v),
-            validator: (v) => v == null ? 'Pilih dompet' : null,
+            validator: (v) => v == null ? context.tr('Pilih dompet') : null,
           ),
           const SizedBox(height: 16),
           InkWell(
             onTap: _pickDate,
             child: InputDecorator(
-              decoration: inputDeco('Tanggal').copyWith(suffixIcon: const Icon(Icons.calendar_today)),
+              decoration: inputDeco(context, 'Tanggal').copyWith(suffixIcon: const Icon(Icons.calendar_today)),
               child: Text(Fmt.date(_date)),
             ),
           ),
           const SizedBox(height: 16),
-          TextFormField(controller: _merchant, decoration: inputDeco('Toko / merchant (opsional)')),
+          TextFormField(controller: _merchant, decoration: inputDeco(context, 'Toko / merchant (opsional)')),
           const SizedBox(height: 16),
-          TextFormField(controller: _note, decoration: inputDeco('Catatan (opsional)'), maxLines: 2),
+          TextFormField(controller: _note, decoration: inputDeco(context, 'Catatan (opsional)'), maxLines: 2),
           if (_items.isNotEmpty) ...[
             const SectionHeader('Rincian item'),
             for (final it in _items)
@@ -178,7 +180,7 @@ class _TransactionFormScreenState extends State<TransactionFormScreen> {
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 title: Text(it.name),
-                subtitle: it.qty > 1 ? Text('${it.qty} pcs') : null,
+                subtitle: it.qty > 1 ? Text(context.tr('{n} pcs', {'n': it.qty})) : null,
                 trailing: Text(Fmt.rp(it.price)),
               ),
           ],

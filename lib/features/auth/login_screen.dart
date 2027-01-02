@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/routes/app_routes.dart';
@@ -6,6 +6,9 @@ import '../../core/state/account_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../shared/widgets/common.dart';
 import '../../shared/widgets/domde_logo.dart';
+import '../../shared/widgets/language_sheet.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 /// Login / Sign Up. Saat ini akun bersifat lokal; tombol login sosial disiapkan
 /// untuk integrasi Google/Facebook/Apple di versi mendatang.
@@ -67,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _continueWithoutAccount() async {
     final nav = Navigator.of(context);
     final account = context.read<AccountProvider>();
-    await account.signIn(email: account.email, name: account.name.isEmpty ? 'Guest' : account.name, remember: true);
+    await account.signIn(email: account.email, name: account.name, remember: true);
     nav.pushNamedAndRemoveUntil(AppRoutes.home, (_) => false);
   }
 
@@ -81,6 +84,14 @@ class _LoginScreenState extends State<LoginScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(24, 36, 24, 24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                tooltip: context.tr('Language'),
+                icon: const Icon(Icons.language),
+                onPressed: () => showLanguageSheet(context),
+              ),
+            ),
             const Center(child: DomdeLogo(size: 34, color: AppTheme.purple, outlined: true)),
             const SizedBox(height: 22),
             const Text('Get Started now',

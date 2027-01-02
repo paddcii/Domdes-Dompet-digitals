@@ -1,7 +1,7 @@
 name: dompetku
 description: Aplikasi personal finance dengan scan struk (OCR), budget, dompet, dan analitik.
 publish_to: 'none'
-version: 1.2.0+3
+version: 1.3.0+4
 
 environment:
   sdk: '>=3.4.0 <4.0.0'

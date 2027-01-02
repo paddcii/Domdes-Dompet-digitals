@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/state/finance_provider.dart';
@@ -10,6 +10,8 @@ import '../../shared/components/transaction_tile.dart';
 import '../../shared/widgets/async_data.dart';
 import '../../shared/widgets/common.dart';
 import 'transaction_form_screen.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 class TransactionsScreen extends StatefulWidget {
   const TransactionsScreen({super.key});
@@ -45,7 +47,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
         title: const Text('Transaksi'),
         actions: [
           IconButton(
-            tooltip: 'Tambah transaksi',
+            tooltip: context.tr('Tambah transaksi'),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute<void>(builder: (_) => const TransactionFormScreen()),
@@ -98,7 +100,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
                 padding: const EdgeInsets.only(right: 24),
                 child: const Icon(Icons.delete, color: Colors.white),
               ),
-              confirmDismiss: (_) => confirmDialog(context, 'Hapus transaksi "${t.title}"?'),
+              confirmDismiss: (_) => confirmDialog(context, context.tr('Delete transaction "{name}"?', {'name': t.title})),
               onDismissed: (_) {
                 setState(() => _hidden.add(t.id!));
                 f.deleteTransaction(t.id!);
@@ -194,7 +196,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           DropdownButtonFormField<int?>(
             key: ValueKey('fc-$_type-$_categoryId'),
             initialValue: _categoryId,
-            decoration: inputDeco('Kategori'),
+            decoration: inputDeco(context, 'Kategori'),
             items: [
               const DropdownMenuItem<int?>(value: null, child: Text('Semua kategori')),
               for (final c in cats) DropdownMenuItem<int?>(value: c.id, child: Text(c.name)),
@@ -205,7 +207,7 @@ class _FilterSheetState extends State<_FilterSheet> {
           DropdownButtonFormField<int?>(
             key: ValueKey('fw-$_walletId'),
             initialValue: _walletId,
-            decoration: inputDeco('Sumber dana'),
+            decoration: inputDeco(context, 'Sumber dana'),
             items: [
               const DropdownMenuItem<int?>(value: null, child: Text('Semua dompet')),
               for (final w in f.wallets) DropdownMenuItem<int?>(value: w.id, child: Text(w.name)),
@@ -220,9 +222,9 @@ class _FilterSheetState extends State<_FilterSheet> {
           ),
           const SizedBox(height: 12),
           Row(children: [
-            Expanded(child: TextField(controller: _min, keyboardType: TextInputType.number, inputFormatters: [ThousandsFormatter()], decoration: inputDeco('Nominal min', prefix: 'Rp '))),
+            Expanded(child: TextField(controller: _min, keyboardType: TextInputType.number, inputFormatters: [ThousandsFormatter()], decoration: inputDeco(context, 'Nominal min', prefix: 'Rp '))),
             const SizedBox(width: 12),
-            Expanded(child: TextField(controller: _max, keyboardType: TextInputType.number, inputFormatters: [ThousandsFormatter()], decoration: inputDeco('Nominal maks', prefix: 'Rp '))),
+            Expanded(child: TextField(controller: _max, keyboardType: TextInputType.number, inputFormatters: [ThousandsFormatter()], decoration: inputDeco(context, 'Nominal maks', prefix: 'Rp '))),
           ]),
           const SizedBox(height: 16),
           Row(children: [

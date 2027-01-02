@@ -1,5 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:provider/provider.dart';
 
 import '../../core/state/finance_provider.dart';
@@ -11,6 +11,8 @@ import '../../shared/components/expense_bar_chart.dart';
 import '../../shared/widgets/async_data.dart';
 import '../../shared/widgets/common.dart';
 import 'analytics_calculator.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 class _Data {
   final int total;
@@ -106,7 +108,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             if (d.prevTotal > 0)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text('Bulan sebelumnya: ${Fmt.rp(d.prevTotal)}', style: Theme.of(context).textTheme.bodySmall),
+                child: Text(context.tr('Previous month: {value}', {'value': Fmt.rp(d.prevTotal)}), style: Theme.of(context).textTheme.bodySmall),
               ),
             const SectionHeader('Pengeluaran harian'),
             Padding(
@@ -148,7 +150,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ListTile(
                 dense: true,
                 title: Text(n),
-                subtitle: Text('Bulan ini ${Fmt.rp(curMap[n] ?? 0)} • sebelumnya ${Fmt.rp(d.prevCats[n] ?? 0)}'),
+                subtitle: Text(context.tr('This month {now} • previous {before}', {'now': Fmt.rp(curMap[n] ?? 0), 'before': Fmt.rp(d.prevCats[n] ?? 0)})),
                 trailing: _delta(curMap[n] ?? 0, d.prevCats[n] ?? 0),
               ),
             const SectionHeader('Merchant paling sering'),
@@ -159,7 +161,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 dense: true,
                 leading: const Icon(Icons.store),
                 title: Text(m.name),
-                subtitle: Text('${m.visits}x kunjungan'),
+                subtitle: Text(context.tr('{n}x visits', {'n': m.visits})),
                 trailing: Text(Fmt.rp(m.total)),
               ),
           ]);

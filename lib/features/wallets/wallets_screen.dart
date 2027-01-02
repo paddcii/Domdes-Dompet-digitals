@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +8,8 @@ import '../../core/utils/formatters.dart';
 import '../../data/models/wallet.dart';
 import '../../shared/widgets/common.dart';
 import '../../shared/widgets/sheet.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 class WalletsScreen extends StatelessWidget {
   const WalletsScreen({super.key});
@@ -19,13 +21,13 @@ class WalletsScreen extends StatelessWidget {
     try {
       await f.saveWallet(result);
     } catch (e) {
-      if (context.mounted) showSnack(context, 'Gagal menyimpan dompet: $e');
+      if (context.mounted) showSnack(context, context.tr('Failed to save wallet: {error}', {'error': e}));
     }
   }
 
   Future<void> _delete(BuildContext context, Wallet w) async {
     final f = context.read<FinanceProvider>();
-    if (!await confirmDialog(context, 'Hapus dompet "${w.name}"?')) return;
+    if (!await confirmDialog(context, context.tr('Delete wallet "{name}"?', {'name': w.name}))) return;
     final ok = await f.deleteWallet(w.id!);
     if (!ok && context.mounted) showSnack(context, 'Dompet masih memiliki transaksi, tidak bisa dihapus.');
   }
@@ -140,14 +142,14 @@ class _WalletFormState extends State<_WalletForm> {
       TextField(
         controller: _name,
         textCapitalization: TextCapitalization.words,
-        decoration: inputDeco('Nama dompet', hint: _hint).copyWith(errorText: _error),
+        decoration: inputDeco(context, 'Nama dompet', hint: _hint).copyWith(errorText: _error == null ? null : context.tr(_error!)),
       ),
       const SizedBox(height: 16),
       TextField(
         controller: _balance,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, ThousandsFormatter()],
-        decoration: inputDeco('Saldo awal', prefix: 'Rp '),
+        decoration: inputDeco(context, 'Saldo awal', prefix: 'Rp '),
         onSubmitted: (_) => _save(),
       ),
       const SizedBox(height: 20),

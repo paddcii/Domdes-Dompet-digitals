@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/budget.dart';
+import '../../l10n/app_l10n.dart';
+import '../widgets/tr_text.dart';
 
 Color budgetColor(BuildContext c, BudgetInfo i) =>
     i.exceeded ? AppTheme.expenseOf(c) : (i.warning ? Colors.orange : AppTheme.incomeOf(c));
@@ -20,8 +22,10 @@ class BudgetProgressCard extends StatelessWidget {
     final cat = info.category;
     final pct = (info.ratio * 100).round();
     final status = info.exceeded
-        ? 'Melewati batas ${Fmt.rp(-info.remaining)}'
-        : (info.warning ? 'Hampir habis — sisa ${Fmt.rp(info.remaining)}' : 'Sisa ${Fmt.rp(info.remaining)}');
+        ? context.tr('Over the limit by {amount}', {'amount': Fmt.rp(-info.remaining)})
+        : (info.warning
+            ? context.tr('Almost used up — {amount} left', {'amount': Fmt.rp(info.remaining)})
+            : context.tr('{amount} left', {'amount': Fmt.rp(info.remaining)}));
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -44,7 +48,7 @@ class BudgetProgressCard extends StatelessWidget {
               child: LinearProgressIndicator(value: info.ratio.clamp(0, 1).toDouble(), minHeight: 10, color: color),
             ),
             const SizedBox(height: 8),
-            Text('${Fmt.rp(info.spent)} dari ${Fmt.rp(info.budget.limit)}'),
+            Text(context.tr('{spent} of {limit}', {'spent': Fmt.rp(info.spent), 'limit': Fmt.rp(info.budget.limit)})),
             Text(status, style: TextStyle(color: color, fontSize: 12)),
           ]),
         ),

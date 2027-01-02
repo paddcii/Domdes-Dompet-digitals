@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -9,6 +9,8 @@ import '../../data/models/tx_type.dart';
 import '../../data/services/recurring_service.dart';
 import '../../shared/widgets/common.dart';
 import '../../shared/widgets/sheet.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 class RecurringScreen extends StatelessWidget {
   const RecurringScreen({super.key});
@@ -20,7 +22,7 @@ class RecurringScreen extends StatelessWidget {
     try {
       await f.saveRecurring(result);
     } catch (e) {
-      if (context.mounted) showSnack(context, 'Gagal menyimpan transaksi berulang: $e');
+      if (context.mounted) showSnack(context, context.tr('Failed to save recurring transaction: {error}', {'error': e}));
     }
   }
 
@@ -44,14 +46,14 @@ class RecurringScreen extends StatelessWidget {
                 ListTile(
                   leading: Icon(r.type == TxType.income ? Icons.south_west : Icons.north_east),
                   title: Text(r.title),
-                  subtitle: Text('${Fmt.rp(r.amount)} • tiap tanggal ${r.dayOfMonth} • ${r.categoryName} • ${r.walletName}'),
+                  subtitle: Text(context.tr('{amount} • every {day} • {category} • {wallet}', {'amount': Fmt.rp(r.amount), 'day': r.dayOfMonth, 'category': context.tr(r.categoryName ?? ''), 'wallet': context.tr(r.walletName ?? '')})),
                   onTap: () => _edit(context, item: r),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     Switch(value: r.active, onChanged: (v) => f.setRecurringActive(r.id!, v)),
                     IconButton(
                       icon: const Icon(Icons.delete_outline),
                       onPressed: () async {
-                        if (await confirmDialog(context, 'Hapus "${r.title}"? Transaksi yang sudah dibuat tidak ikut terhapus.')) {
+                        if (await confirmDialog(context, context.tr('Delete "{name}"? Transactions already created will not be deleted.', {'name': r.title}))) {
                           await f.deleteRecurring(r.id!);
                         }
                       },
@@ -160,19 +162,19 @@ class _RecurringFormState extends State<_RecurringForm> {
         ),
       ]),
       const SizedBox(height: 16),
-      TextField(controller: _title, textCapitalization: TextCapitalization.sentences, decoration: inputDeco('Nama (mis. Internet)')),
+      TextField(controller: _title, textCapitalization: TextCapitalization.sentences, decoration: inputDeco(context, 'Nama (mis. Internet)')),
       const SizedBox(height: 16),
       TextField(
         controller: _amount,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, ThousandsFormatter()],
-        decoration: inputDeco('Nominal', prefix: 'Rp '),
+        decoration: inputDeco(context, 'Nominal', prefix: 'Rp '),
       ),
       const SizedBox(height: 16),
       DropdownButtonFormField<int>(
         key: ValueKey('rcat-$_type-$_categoryId'),
         initialValue: _categoryId,
-        decoration: inputDeco('Kategori'),
+        decoration: inputDeco(context, 'Kategori'),
         items: [for (final c in f.categoriesOf(_type)) DropdownMenuItem(value: c.id, child: Text(c.name))],
         onChanged: (v) => setState(() => _categoryId = v),
       ),
@@ -180,7 +182,7 @@ class _RecurringFormState extends State<_RecurringForm> {
       DropdownButtonFormField<int>(
         key: ValueKey('rwal-$_walletId'),
         initialValue: _walletId,
-        decoration: inputDeco('Dompet'),
+        decoration: inputDeco(context, 'Dompet'),
         items: [for (final w in f.wallets) DropdownMenuItem(value: w.id, child: Text(w.name))],
         onChanged: (v) => setState(() => _walletId = v),
       ),
@@ -189,7 +191,7 @@ class _RecurringFormState extends State<_RecurringForm> {
         controller: _day,
         keyboardType: TextInputType.number,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(2)],
-        decoration: inputDeco('Tanggal tiap bulan (1–31)'),
+        decoration: inputDeco(context, 'Tanggal tiap bulan (1–31)'),
         onSubmitted: (_) => _save(),
       ),
       if (_error != null)

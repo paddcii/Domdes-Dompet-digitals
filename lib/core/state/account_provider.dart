@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/settings_repository.dart';
+import '../../l10n/app_l10n.dart';
 
 /// Akun pengguna. SAAT INI akun bersifat lokal (data tersimpan di HP ini).
 /// Metode-metode di sini adalah titik sambung untuk login Google/Facebook/Apple
@@ -14,7 +15,7 @@ class AccountProvider extends ChangeNotifier {
   String name = '';
   String email = '';
 
-  String get displayName => name.isNotEmpty ? name : 'Guest';
+  String get displayName => AppL10n.current.t(name.isNotEmpty ? name : 'Guest');
 
   Future<void> init() async {
     try {
@@ -65,5 +66,5 @@ class AccountProvider extends ChangeNotifier {
 
   /// Login sosial belum tersedia.
   static String socialUnavailable(String provider) =>
-      'Login with $provider isn\'t available yet. Your data stays on this device.';
+      AppL10n.current.t("Login with {provider} isn't available yet. Your data stays on this device.", {'provider': provider});
 }

@@ -1,10 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../core/constants/app_constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../data/models/transaction.dart';
 import '../../data/models/tx_type.dart';
+import '../../l10n/app_l10n.dart';
+import '../widgets/tr_text.dart';
 
 class TransactionTile extends StatelessWidget {
   final FinanceTransaction tx;
@@ -22,7 +24,7 @@ class TransactionTile extends StatelessWidget {
         child: Icon(AppConstants.icon(tx.categoryIcon), color: color),
       ),
       title: Text(tx.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text('${tx.categoryName ?? ''} • ${tx.walletName ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text('${context.tr(tx.categoryName ?? '')} • ${context.tr(tx.walletName ?? '')}', maxLines: 1, overflow: TextOverflow.ellipsis),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         if (tx.receiptId != null) const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.attach_file, size: 16)),
         Text(

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -14,6 +14,8 @@ import '../../data/models/tx_type.dart';
 import '../../data/services/category_suggester.dart';
 import '../../data/services/receipt_storage.dart';
 import '../../shared/widgets/common.dart';
+import '../../l10n/app_l10n.dart';
+import '../../shared/widgets/tr_text.dart';
 
 class _ItemRow {
   final TextEditingController name;
@@ -124,7 +126,7 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
           categoryId: _categoryId!,
           walletId: _walletId!,
           merchant: _merchant.text.trim(),
-          note: widget.parsed.receiptNo == null ? '' : 'No. struk ${widget.parsed.receiptNo}',
+          note: widget.parsed.receiptNo == null ? '' : context.tr('Receipt no. {no}', {'no': widget.parsed.receiptNo}),
           date: _date,
         ),
         items: items,
@@ -136,7 +138,7 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        showSnack(context, 'Gagal menyimpan: $e');
+        showSnack(context, context.tr('Failed to save: {error}', {'error': e}));
       }
     }
   }
@@ -169,7 +171,7 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
                 padding: const EdgeInsets.all(12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const Text('Periksa kembali:', style: TextStyle(fontWeight: FontWeight.w600)),
-                  for (final h in _hints) Text('• $h'),
+                  for (final h in _hints) Text('• ${context.tr(h)}'),
                   const SizedBox(height: 4),
                   const Text('Isi manual di bawah, atau tekan "Foto ulang" untuk hasil lebih baik.'),
                 ]),
@@ -180,49 +182,49 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
             child: Image.file(File(widget.imagePath), height: 160, fit: BoxFit.cover),
           ),
           const SizedBox(height: 16),
-          TextFormField(controller: _merchant, decoration: inputDeco('Nama toko')),
+          TextFormField(controller: _merchant, decoration: inputDeco(context, 'Nama toko')),
           const SizedBox(height: 16),
           TextFormField(
             controller: _total,
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly, ThousandsFormatter()],
-            decoration: inputDeco('Total', prefix: 'Rp '),
+            decoration: inputDeco(context, 'Total', prefix: 'Rp '),
             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
             onChanged: (_) => setState(() {}),
-            validator: (v) => (Fmt.parseInt(v ?? '') ?? 0) <= 0 ? 'Total belum terbaca, isi manual' : null,
+            validator: (v) => (Fmt.parseInt(v ?? '') ?? 0) <= 0 ? context.tr('Total belum terbaca, isi manual') : null,
           ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
             key: ValueKey('rc-$_categoryId'),
             initialValue: _categoryId,
-            decoration: inputDeco('Kategori', hint: _suggested == null ? null : 'Disarankan: $_suggested'),
+            decoration: inputDeco(context, 'Kategori', hint: _suggested == null ? null : context.tr('Suggested: {name}', {'name': context.tr(_suggested!)})),
             items: [for (final c in cats) DropdownMenuItem(value: c.id, child: Text(c.name))],
             onChanged: (v) => setState(() => _categoryId = v),
-            validator: (v) => v == null ? 'Pilih kategori' : null,
+            validator: (v) => v == null ? context.tr('Pilih kategori') : null,
           ),
           if (_suggested != null)
             Padding(
               padding: const EdgeInsets.only(top: 4, left: 4),
-              child: Text('Saran otomatis: $_suggested (bisa diubah)', style: Theme.of(context).textTheme.bodySmall),
+              child: Text(context.tr('Auto suggestion: {name} (you can change it)', {'name': context.tr(_suggested!)}), style: Theme.of(context).textTheme.bodySmall),
             ),
           const SizedBox(height: 16),
           DropdownButtonFormField<int>(
             key: ValueKey('rw-$_walletId'),
             initialValue: _walletId,
-            decoration: inputDeco('Sumber dana'),
+            decoration: inputDeco(context, 'Sumber dana'),
             items: [for (final w in f.wallets) DropdownMenuItem(value: w.id, child: Text(w.name))],
             onChanged: (v) => setState(() => _walletId = v),
-            validator: (v) => v == null ? 'Pilih dompet' : null,
+            validator: (v) => v == null ? context.tr('Pilih dompet') : null,
           ),
           const SizedBox(height: 16),
           InkWell(
             onTap: _pickDate,
             child: InputDecorator(
-              decoration: inputDeco('Tanggal').copyWith(suffixIcon: const Icon(Icons.calendar_today)),
+              decoration: inputDeco(context, 'Tanggal').copyWith(suffixIcon: const Icon(Icons.calendar_today)),
               child: Text(Fmt.date(_date)),
             ),
           ),
-          SectionHeader('Item (${_rows.length})', trailing: TextButton.icon(
+          SectionHeader(context.tr('Items ({count})', {'count': _rows.length}), trailing: TextButton.icon(
             onPressed: () => setState(() => _rows.add(_ItemRow('', 1, 0))),
             icon: const Icon(Icons.add),
             label: const Text('Tambah'),
@@ -233,7 +235,7 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(flex: 5, child: TextField(controller: _rows[i].name, decoration: inputDeco('Item'))),
+                Expanded(flex: 5, child: TextField(controller: _rows[i].name, decoration: inputDeco(context, 'Item'))),
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 52,
@@ -241,7 +243,7 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
                     controller: _rows[i].qty,
                     keyboardType: TextInputType.number,
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: inputDeco('Qty'),
+                    decoration: inputDeco(context, 'Qty'),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -251,7 +253,7 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
                     controller: _rows[i].price,
                     keyboardType: TextInputType.number,
                     inputFormatters: [ThousandsFormatter()],
-                    decoration: inputDeco('Harga'),
+                    decoration: inputDeco(context, 'Harga'),
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
@@ -266,7 +268,7 @@ class _ReviewReceiptScreenState extends State<ReviewReceiptScreen> {
               color: Theme.of(context).colorScheme.tertiaryContainer,
               child: Padding(
                 padding: const EdgeInsets.all(12),
-                child: Text('Jumlah item ${Fmt.rp(_itemsSum)} berbeda dari total ${Fmt.rp(total)}. Periksa kembali (mungkin ada diskon/pajak atau salah baca).'),
+                child: Text(context.tr('Item total {items} differs from the total {total}. Please check again (there may be a discount, tax, or a misread).', {'items': Fmt.rp(_itemsSum), 'total': Fmt.rp(total)})),
               ),
             ),
           ExpansionTile(

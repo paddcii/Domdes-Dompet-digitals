@@ -9,19 +9,24 @@ import 'core/state/account_provider.dart';
 import 'core/state/auth_provider.dart';
 import 'core/state/notification_prefs.dart';
 import 'core/state/finance_provider.dart';
+import 'core/state/locale_provider.dart';
 import 'core/state/theme_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'features/settings/lock_gate.dart';
+import 'l10n/app_l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await initializeDateFormatting('id_ID');
+  await initializeDateFormatting();
   final themeProvider = ThemeProvider();
   await themeProvider.init();
+  final localeProvider = LocaleProvider();
+  await localeProvider.init();
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider.value(value: themeProvider),
+        ChangeNotifierProvider.value(value: localeProvider),
         ChangeNotifierProvider(create: (_) => FinanceProvider()..init()),
         ChangeNotifierProvider(create: (_) => AuthProvider()..init()),
         ChangeNotifierProvider(create: (_) => AccountProvider()..init()),
@@ -43,9 +48,11 @@ class DompetkuApp extends StatelessWidget {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: context.watch<ThemeProvider>().mode,
-      locale: const Locale('id', 'ID'),
-      supportedLocales: const [Locale('id', 'ID'), Locale('en')],
+      locale: context.watch<LocaleProvider>().locale,
+      supportedLocales: AppL10n.supportedLocales,
+      localeResolutionCallback: (device, supported) => AppL10n.resolve(device, supported),
       localizationsDelegates: const [
+        AppL10n.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
